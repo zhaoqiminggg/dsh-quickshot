@@ -89,7 +89,8 @@ dsh plugin --profile desktop add https://github.com/zhaoqiminggg/dsh-quickshot
 ## 兼容性
 
 - 仅 **Windows 10 / 11**（依赖 Win32 与 Windows 自带的 .NET Framework 4 C# 编译器）。
-- 需要 DeepSeek Harness **0.2.x**（`>=0.2.0-rc.2 <0.3.0-0`）。
+- 需要 DeepSeek Harness **0.2.x 或 0.3.x**（`>=0.2.0-rc.2 <0.3.0-0 || >=0.3.0-rc.3 <0.4.0-0`）。
+  0.3.x 起 `connection.requestRejection` 已移除，本插件改用 webServer 路由的默认认证（`auth: required`）。
 - 多显示器、高 DPI 已处理：整个虚拟桌面合成一张图。
 
 ## 已知限制

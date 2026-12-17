@@ -225,27 +225,27 @@ export function apply(ctx, config = {}) {
 
   ctx.inject(['webServer', 'connection'], (webCtx) => {
     /**
-     * 拒绝不该进来的请求。
+     * 访问检查：两代 DSH 的写法不一样。
      *
-     * DSH 的 `connection.requestRejection` 会核对三样东西：Host/Origin 是不是本服务、
-     * 有没有已认证的浏览器会话、Token 对不对。浏览器里随便打开一个网页伪造不了这些，
-     * 所以拿不到我们的截图接口。返回 403/401 表示要拒绝，undefined 表示放行。
+     * - DSH 0.2.x：路由默认不设防，要手动调 `connection.requestRejection(req)`。
+     * - DSH 0.3.x：这个函数被移除了（connection 现在提供 admit(req)，返回
+     *   { peer } 或 { rejection }）；同时 webServer 的路由**默认要求认证**
+     *   （WebRoute.auth 缺省即 'required'），没登录的请求在进入 handler 之前就被挡下。
      *
-     * 注意：`connection` 必须写进上面的 inject 列表，否则 Cordis 的服务隔离会让它
-     * 在这里不可见（实测踩过：不写进 inject，取到的永远是 undefined）。
+     * 所以这里按能力探测：有老函数就手动挡（0.2.x），没有就依赖 0.3.x 的默认认证。
+     * connection 必须写进上面的 inject 列表，否则 Cordis 的服务隔离会让它不可见。
      */
     const connection = webCtx.connection
-    log(connection === undefined
-      ? '路由守卫未启用：拿不到 connection 服务，退回请求头校验'
-      : '路由守卫已启用：connection.requestRejection')
+    const legacyRejection = typeof connection?.requestRejection === 'function'
+      ? (req) => connection.requestRejection(req)
+      : null
+    log(legacyRejection === null
+      ? '路由守卫：使用 DSH 0.3.x 默认认证（WebRoute auth=required）'
+      : '路由守卫已启用：connection.requestRejection（0.2.x）')
 
     const untrusted = (req, res) => {
-      if (connection === undefined) {
-        if (req.headers['x-dsh-quickshot']) return false
-        sendJson(res, 403, { error: 'forbidden' })
-        return true
-      }
-      const rejection = connection.requestRejection(req)
+      if (legacyRejection === null) return false
+      const rejection = legacyRejection(req)
       if (rejection === undefined) return false
       res.writeHead(rejection, { 'cache-control': 'no-store' })
       res.end()

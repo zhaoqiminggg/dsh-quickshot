@@ -1,6 +1,6 @@
 {
   "name": "dsh-quickshot",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "type": "module",
   "description": "Alt+A 全局快捷键截图：任意窗口框选，图片直接进入当前会话输入框",
   "license": "MIT",
@@ -28,7 +28,7 @@
     "win32"
   ],
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.2 <0.3.0-0 || >=0.3.0-rc.3 <0.4.0-0"
   },
   "exports": {
     ".": "./index.js",
